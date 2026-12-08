@@ -1,0 +1,4 @@
+[tool.pytest.ini_options]
+testpaths = ["laptop/tests", "pi/tests"]
+pythonpath = [".", "laptop", "pi"]
+addopts = "-v"

@@ -1,0 +1,17 @@
+[Unit]
+Description=Liver Projection Pi Runtime
+After=network-online.target graphical.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/liver-projection
+# TODO(verify): update ExecStart virtualenv path and display environment on Pi 4B
+Environment=DISPLAY=:0
+ExecStart=/home/pi/liver-projection/.venv/bin/python -m piproject.app
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical.target

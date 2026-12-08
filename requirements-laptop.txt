@@ -1,0 +1,11 @@
+# Laptop dependencies (Windows, Python 3.10-3.11, CUDA GPU)
+pydicom>=3.0
+nibabel>=5.3
+numpy>=1.26,<2.0
+scipy>=1.14
+TotalSegmentator>=2.18
+vtk>=9.3
+PySide6>=6.8
+paramiko>=3.5
+dcm2niix>=1.0
+pytest>=8.0

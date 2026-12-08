@@ -1,0 +1,37 @@
+# Never commit medical imaging data, masks, case packages, logs, or calibration files
+data/
+cases/
+inbox/
+logs/
+db/
+*.dcm
+*.DCM
+*.nii
+*.nii.gz
+*.stl
+*.ply
+*.sqlite
+*.sqlite3
+*.db
+ready.flag
+ack.json
+calibration/*.json
+
+# Python environments & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+liver_env/
+.env
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
