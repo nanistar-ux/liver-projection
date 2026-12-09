@@ -19,11 +19,12 @@ College research project (Version 1): automated Windows laptop pipeline that seg
 S:\Liver_Project\liver_env\Scripts\python.exe -m pip install -r requirements-laptop.txt
 ```
 
-### Raspberry Pi 4B (Raspberry Pi OS 64-bit, Python 3.10–3.11)
+### Raspberry Pi 4 Model B Rev 1.5 (`betic` @ `/home/betic`, 64-bit `aarch64`)
+- Existing environment: `~/vtk-env` with **VTK 9.7.2** verified (do not reinstall VTK).
+- Displays: `HDMI-A-2` (`1600×900`) and `DPI-1` (`640×360` at 55 Hz, 18-bit RGB666); software I²C on **bus 3** (`/dev/i2c-3`, GPIO 23 & 24).
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-pi.txt
+source ~/vtk-env/bin/activate
+# Install only missing Pi packages when approved (preserve VTK 9.7.2)
 ```
 
 ## Running Tests

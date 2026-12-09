@@ -5,10 +5,13 @@
 ---
 
 ## 1. Current Hardware Context
-- **Host SBC:** Raspberry Pi 4 Model B Rev 1.5 (Raspberry Pi OS 64-bit)
+- **Host SBC:** Raspberry Pi 4 Model B Rev 1.5 (`aarch64`, Debian-based Raspberry Pi OS, kernel `6.18.50+rpt-rpi-v8`)
+- **User / Home / Env:** `betic` (`/home/betic`), existing Python venv `~/vtk-env` (`VTK 9.7.2` verified — do not reinstall VTK)
+- **Displays detected:** `HDMI-A-2` (`1600×900`) and `DPI-1` (`640×360` at 55 Hz; 18-bit RGB666 DPI overlay configured in `config.txt`)
+- **I²C interface:** Software I²C configured on bus **3** (`/dev/i2c-3`, GPIO 23 & 24)
 - **Projector:** TI DLP LightCrafter Display 2000 EVM (`640×360` native nHD, parallel RGB DPI + I²C, originally designed for BeagleBone Black P8/P9 headers)
 - **Physical state:** Jumper cables are already physically connected between Pi GPIO and the DLP2000 EVM.
-- **Privilege note:** `sudo` password is currently unknown — perform **read-only checks first** (no `sudo` required).
+- **Privilege note:** `sudo` password is currently unknown — perform **read-only checks only** (no `sudo` required) and do not modify `config.txt`.
 
 ---
 
@@ -27,8 +30,9 @@ cat /boot/firmware/config.txt 2>/dev/null || cat /boot/config.txt
 # 3. Check active displays and framebuffer resolution
 DISPLAY=:0 xrandr 2>/dev/null || fbset -s 2>/dev/null
 
-# 4. Check exposed I2C buses and USB devices (no sudo if user is in i2c/video groups)
+# 4. Check exposed I2C bus 3 and USB devices (no sudo if user is in i2c/video groups)
 ls -l /dev/i2c*
+i2cdetect -y 3 2>/dev/null || true
 lsusb
 ```
 
@@ -52,7 +56,7 @@ lsusb
 ### C. I²C Bus & DLPC2607 Initialization — `TODO(verify)`
 - **Reference:** TI *DLPC2607 Programmer's Guide* (DLPU013) / *DLPDLCR2000EVM User's Guide* (DLPU049).
 - `TODO(verify)`:
-  - Identify the exact I²C bus number (`ls /dev/i2c*` and `i2cdetect -y <bus>`) connected to the EVM's I²C lines (GPIO 2/3 = `i2c-1` vs software I²C if GPIO 2/3 are occupied by DPI).
+  - Software I²C bus **3** (`/dev/i2c-3`, GPIO 23 & 24) is present; verify with `i2cdetect -y 3` whether the EVM responds on bus 3.
   - Verify the 7-bit I²C address of the DLPC2607 controller in DLPU013/DLPU049 before sending any `smbus2` / `i2cset` command to switch input source to parallel RGB `640×360`.
   - Verify whether the EVM powers up into its built-in splash screen (`TI` logo) on external 5 V power even before Pi DPI starts.
 
@@ -61,17 +65,17 @@ lsusb
 ## 4. Day-1 Display & VTK Acceptance Tests (Run in `vtk-env`)
 
 ```bash
-# 1. Verify Python & VTK version in vtk-env
-source ~/vtk-env/bin/activate   # adjust path if vtk-env is located elsewhere
+# 1. Verify Python & VTK version in vtk-env (expected: 9.7.2)
+source ~/vtk-env/bin/activate
 python3 -c "import vtk; print(vtk.vtkVersion.GetVTKVersion())"
 
-# 2. Test 640x360 alignment pattern on active display
-python3 pi/scripts/test_dpi_pattern.py
+# 2. Test 640x360 alignment pattern on active display (uses VTK fallback if cv2 is absent)
+python3 pi/scripts/test_dpi_pattern.py --windowed --seconds 10
 
 # 3. Test VTK fullscreen 640x360 STL rendering on LIVER_0001
-python3 pi/scripts/test_vtk_fullscreen.py /home/pi/liver_projection/cases/LIVER_0001 --frames 60
+python3 pi/scripts/test_vtk_fullscreen.py /home/betic/liver_projection/cases/LIVER_0001 --frames 60
 # If Pi OpenGL complains, retry with Mesa override (§11):
-MESA_GL_VERSION_OVERRIDE=3.3 python3 pi/scripts/test_vtk_fullscreen.py /home/pi/liver_projection/cases/LIVER_0001 --frames 60
+MESA_GL_VERSION_OVERRIDE=3.3 python3 pi/scripts/test_vtk_fullscreen.py /home/betic/liver_projection/cases/LIVER_0001 --frames 60
 
 # 4. Probe depth camera SDK & USB devices (no sudo)
 python3 pi/scripts/test_camera.py --probe-only
